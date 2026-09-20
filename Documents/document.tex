@@ -1,0 +1,361 @@
+\input shared
+\input fields
+\def\corpName{某某}\def\haoStem{某}
+\input env
+\ifx\sessionBase\undefined\def\sessionBase{2026}\fi
+\ifx\docAuthor\undefined\def\docAuthor{}\fi
+\ifx\docCreator\undefined\def\docCreator{}\fi
+\catcode`\@=11
+
+\doc@paper{210 true mm}{297 true mm}
+\doc@origin{28 true mm}{34.58 true mm}
+\doc@textblock{156 true mm}{229.84 true mm}
+
+\newdimen\doc@lineskip \doc@lineskip=10.39 true mm
+\newdimen\doc@smallgap \doc@smallgap=4.84 true mm
+\newdimen\doc@topoffset \doc@topoffset=2.42 true mm
+\newdimen\doc@rulegap \doc@rulegap=4 true mm
+\newdimen\doc@redrule \doc@redrule=0.35 true mm
+\newdimen\doc@colophonrule \doc@colophonrule=0.25 true mm
+\newdimen\doc@headpos \doc@headpos=39.84 true mm
+\newdimen\doc@orderpos \doc@orderpos=22.42 true mm
+\newdimen\doc@letterpos \doc@letterpos=-4.58 true mm
+\newdimen\doc@lettersep \doc@lettersep=0.6 true mm
+\newdimen\doc@letterwidth \doc@letterwidth=170 true mm
+\newdimen\doc@letterthick \doc@letterthick=0.7 true mm
+\newdimen\doc@letterthin \doc@letterthin=0.25 true mm
+\newdimen\doc@headsize
+\newdimen\doc@sigwd
+\newdimen\doc@datewd
+\newdimen\doc@atthang
+\newdimen\doc@multiwidth
+\newdimen\doc@multiheight
+\newdimen\footskip
+\newbox\doc@mbox
+
+\newcount\doc@n
+\newcount\doc@m
+\newcount\doc@idx
+\newcount\doc@book \doc@book=1
+\newcount\doc@part \doc@part=1
+\newcount\doc@chapter \doc@chapter=1
+\newcount\doc@section \doc@section=1
+\newcount\doc@article \doc@article=1
+\newcount\doc@paragraph \doc@paragraph=1
+\newcount\doc@subparagraph \doc@subparagraph=1
+
+\ifx\mastheadSize\undefined\def\mastheadSize{40pt}\fi
+\doc@face{仿宋}{docfp}{16pt}{docwestr}
+\doc@face{楷体}{dockt}{16pt}{docwestr}
+\doc@face{黑体}{docht}{16pt}{docwestr}
+\doc@face{宋体}{docst}{16pt}{docwestr}
+\doc@face{仿宋四}{docfp}{14pt}{docwestr}
+\doc@face{宋体四}{docst}{14pt}{docwestr}
+\doc@face{小标}{docxbs}{22pt}{docwestb}
+\doc@face{版头字}{docxbs}{\mastheadSize}{docwestb}
+\font\doc@refFace=docmono at 14pt
+
+\newdimen\doc@ccwd \doc@ccwd=\fontdimen6\doc@仿宋@j
+\doc@spacing{2\doc@ccwd}{\doc@lineskip}
+\normalbaselineskip=\doc@lineskip
+\normallineskip=0pt
+\normallineskiplimit=-\maxdimen
+\jcharwidowpenalty=500
+\clubpenalty=1500
+\widowpenalty=1500
+\doc@topskip{\仿宋}{\doc@topoffset}
+
+\def\doc@redpush{\special{color push rgb 1 0 0}}
+\def\doc@redpop{\special{color pop}}
+\def\doc@redruleLine{{\doc@redpush\hrule width\hsize height\doc@redrule\doc@redpop}}
+
+\def\doc@cr{\unskip\break}
+\def\doc@centerpar#1#2{{\parindent=0pt\leftskip=0pt plus1fil\rightskip=0pt plus1fil%
+  \parfillskip=0pt\baselineskip=33pt\lineskiplimit=-\maxdimen%
+  \let\\\doc@cr#1#2\par}}
+\def\doc@topalign#1{\dimen2=\dp#1\setbox#1=\hbox{\raise\dimen2\box#1}%
+  \dimen0=\ht#1%
+  {\baselineskip=0pt\lineskiplimit=1pt%
+    \centerline{\doc@redpush\lower\dimen0\box#1\doc@redpop}}%
+  \prevdepth=-1000pt}
+
+\def\doc@measureMast#1{\setbox\doc@mbox=\hbox{\版头字\doc@mastLabel{#1}}%
+  \ifdim\wd\doc@mbox>\doc@multiwidth \doc@multiwidth=\wd\doc@mbox\fi}
+\def\doc@centerMast#1{\hbox to\doc@multiwidth{\hss\doc@mastLabel{#1}\hss}}
+
+\def\doc@masthead#1{\doc@resolveOrg%
+  \ifdoc@multi \fitHead{\doc@multiMast{#1}}%
+  \else\fitHead{\doc@mastLabel{\doc@orgF}#1}\fi}
+\def\doc@multiMast#1{\doc@multiwidth=0pt%
+  \doc@eachMast\doc@measureMast%
+  \setbox2=\vbox{\baselineskip=\dimexpr\mastheadSize*27/20\relax%
+    \lineskiplimit=-\maxdimen \版头字 \doc@eachMast\doc@centerMast}%
+  \doc@multiheight=\dimexpr\ht2+\dp2\relax%
+  \hbox{\box2\kern1zw\vbox to\doc@multiheight{\vss\hbox{\版头字#1}\vss}}}
+\def\doc@eachMast#1{\doc@each{\doc@orgL}#1}
+
+\def\fitHead#1{\setbox0=\hbox{\版头字 #1}%
+  \ifdim\wd0>\hsize%
+    \doc@headsize=\dimexpr\mastheadSize*\numexpr64*\number\hsize/\number\wd0\relax/64\relax%
+    \doc@face{版头字}{docxbs}{\doc@headsize}{docwestb}%
+    \setbox0=\hbox{\版头字 #1}%
+  \fi%
+  \doc@topalign0}
+
+\def\doc@mark#1#2{\def\doc@pfx{#1}\doc@each{#2}\doc@mark@one}
+\def\doc@mark@one#1{\doc@put{\doc@pfx#1}{}}
+\doc@mark{letter@}{SLP,LTR}
+
+\def\版头{\anchor%
+  \ifcsname doc@命令号\endcsname\doc@headCommand%
+  \else\doc@lookup{文种}{文种}%
+    \ifcsname doc@letter@\doc@v\endcsname\doc@headLetter%
+    \else\doc@headDoc\fi%
+  \fi}
+
+\def\doc@headDoc{\doc@resolveSec \doc@ifsec%
+  \vskipTo{\doc@headpos}\doc@masthead{文件}%
+  \vskip2\doc@lineskip \doc@haoLine%
+  \vskip\doc@rulegap \doc@redruleLine%
+  \vskip2\doc@lineskip \标题%
+  \vskip\doc@lineskip \主送机关 \仿宋}
+
+\def\doc@headCommand{\doc@command \doc@resolveSec \doc@ifsec%
+  \vskipTo{\doc@orderpos}\fitHead{\corpName 命令}%
+  \vskip2\doc@lineskip \centerline{\仿宋\docget{命令号}}%
+  \vskip2\doc@lineskip \仿宋}
+
+\def\doc@headLetter{\doc@resolveSec \doc@footLetter%
+  \anchor\vskipTo{\doc@letterpos}\doc@masthead{}%
+  \vskip\doc@rulegap \doc@letterRule%
+  \vskip\doc@smallgap \doc@ifsec%
+  \vskip\doc@smallgap \hbox to\hsize{\hss\仿宋\doc@haoText}%
+  \vskip2\doc@lineskip \标题%
+  \vskip\doc@lineskip \主送机关 \仿宋}
+
+\def\doc@ifsec{\ifdoc@hasSec\noindent{\黑体\doc@secB}\par\fi%
+  \ifdoc@hasSpd\noindent{\黑体\doc@spdB}\par\fi}
+
+\def\doc@haoLine{\docifsetelse{签发人_1}%
+  {\setbox2=\vbox{\hsize=16zw\parindent=0pt%
+      \setbox0=\hbox{\仿宋 签发人：}\hangindent=\wd0\relax\hangafter=1%
+      {\仿宋 签发人：}{\楷体\doc@join{签发人}{\quad}}\par}%
+    \hbox to\hsize{\kern1zw{\仿宋\doc@haoText}\hfil\box2\kern1zw}}%
+  {\centerline{\仿宋\doc@haoText}}}
+
+\def\doc@letterRule{\hbox to\hsize{\hss\vbox{\offinterlineskip%
+  {\doc@redpush\hrule width\doc@letterwidth height\doc@letterthin\doc@redpop}%
+  \vskip\doc@lettersep%
+  {\doc@redpush\hrule width\doc@letterwidth height\doc@letterthick\doc@redpop}}\hss}}
+
+\def\标题{\doc@centerpar\小标{\docget{标题}}}
+
+\def\doc@twospace#1#2\doc@stop{#1\quad #2}
+\def\doc@maybetwospace#1#2{\begingroup#1\kanjiskip=0pt\xkanjiskip=0pt%
+  \setbox0=\hbox{#2}%
+  \ifdim\wd0=2\fontdimen6\font \expandafter\doc@twospace#2\doc@stop%
+  \else#2\fi%
+  \endgroup}
+
+\def\主送机关{\docifset{主送机关名称_1}{{\parindent=0pt\仿宋\doc@addressee\par}}}
+
+\def\doc@head#1#2{\par{#1 #2}\par}
+\def\一级标题{\doc@head\黑体}
+\def\二级标题{\doc@head\楷体}
+
+\newif\ifdoc@attStarted
+\def\附件说明#1{\par%
+  \ifdoc@attStarted%
+    {\leftskip=\doc@atthang\parindent=0pt\仿宋 #1\par}%
+  \else%
+    \doc@attStartedtrue%
+    \vskip\doc@lineskip%
+    \setbox0=\hbox{\仿宋 附件：}%
+    \doc@atthang=\dimexpr\parindent+\wd0\relax%
+    {\hangindent=\doc@atthang\relax\hangafter=1\仿宋 附件：#1\par}%
+  \fi}
+
+\newwrite\doc@tocout
+\newread\doc@tocin
+\newif\ifdoc@tocopened
+\def\doc@iffileexists#1#2#3{\openin\doc@tocin=#1\relax%
+  \ifeof\doc@tocin\closein\doc@tocin #3\else\closein\doc@tocin #2\fi}
+\def\doc@tocindent#1{\ifnum#1=1 0zw\else\ifnum#1=2 2zw\else 4zw\fi\fi}
+\def\目录项#1#2#3{{\leftskip=\doc@tocindent{#1}\parindent=0pt\noindent#2\quad#3\par}}
+\def\doc@writetoc#1#2#3{\ifdoc@tocopened%
+  \immediate\write\doc@tocout{\noexpand\目录项{#1}{#2}{\detokenize{#3}}}\fi}
+\def\目录{\par\vskip\doc@lineskip{\centerline{\黑体 目\quad 录}\par}%
+  \vskip\doc@lineskip%
+  \doc@iffileexists{\jobname.toc}{\input\jobname.toc}{}%
+  \immediate\openout\doc@tocout=\jobname.toc\doc@tocopenedtrue%
+  \vskip\doc@lineskip}
+
+\def\doc@level#1#2#3#4#5#6{\par%
+  \ifcase#5 \or\centerline{#4#2\quad\doc@maybetwospace{#4}{#3}}%
+    \or{\parindent=2\doc@ccwd #4#2\quad{\仿宋 #3}\par}%
+    \or{\parindent=2\doc@ccwd\仿宋 #3\par}%
+  \fi%
+  \ifnum#6>0 \doc@writetoc{#6}{#2}{#3}\fi%
+  \global\advance#1 by1\relax}
+
+\def\doc@book@label{第\doc@number\doc@book 编}
+\def\doc@part@label{第\doc@number\doc@part 分编}
+\def\doc@chapter@label{第\doc@number\doc@chapter 章}
+\def\doc@section@label{第\doc@number\doc@section 节}
+\def\doc@article@label{第\doc@number\doc@article 条}
+\def\doc@subparagraph@label{（\doc@number\doc@subparagraph）}
+
+\def\编#1{\doc@level{\doc@book}{\doc@book@label}{#1}{\黑体}{1}{1}%
+  \global\doc@part=1\relax\global\doc@chapter=1\relax\global\doc@section=1\relax}
+\def\分编#1{\doc@level{\doc@part}{\doc@part@label}{#1}{\黑体}{1}{2}%
+  \global\doc@chapter=1\relax\global\doc@section=1\relax}
+\def\章#1{\doc@level{\doc@chapter}{\doc@chapter@label}{#1}{\黑体}{1}{3}%
+  \global\doc@section=1\relax}
+\def\节#1{\doc@level{\doc@section}{\doc@section@label}{#1}{\黑体}{1}{4}}
+\def\条#1{\doc@level{\doc@article}{\doc@article@label}{#1}{\黑体}{2}{0}%
+  \global\doc@paragraph=1\relax\global\doc@subparagraph=1\relax}
+\def\款#1{\doc@level{\doc@paragraph}{}{#1}{}{3}{0}%
+  \global\doc@subparagraph=1\relax}
+\def\项#1{\doc@level{\doc@subparagraph}{\doc@subparagraph@label}{#1}{\楷体}{2}{0}}
+
+\def\doc@digit#1{\ifcase#1 零\or 一\or 二\or 三\or 四\or 五\or 六\or 七\or 八\or 九\fi}
+\def\doc@tens#1{\ifnum#1=1 十\else\doc@digit{#1}十\fi}
+\def\doc@two#1{\doc@tens{\number\numexpr(#1-5)/10\relax}%
+  \ifnum\numexpr(#1)-10*((#1-5)/10)=0 \else%
+    \doc@digit{\number\numexpr(#1)-10*((#1-5)/10)\relax}%
+  \fi}
+\def\doc@rest@two#1{\ifnum#1=0 \else%
+  \ifnum#1<10 零\doc@digit{#1}\else\doc@two{#1}\fi\fi}
+\def\doc@three#1{\doc@digit{\number\numexpr(#1-50)/100\relax}百%
+  \doc@rest@two{\number\numexpr(#1)-100*((#1-50)/100)\relax}}
+\def\doc@rest@three#1{\ifnum#1=0 \else%
+  \ifnum#1<10 零\doc@digit{#1}\else%
+    \ifnum#1<100 零\doc@two{#1}\else\doc@three{#1}\fi%
+  \fi\fi}
+\def\doc@four#1{\doc@digit{\number\numexpr(#1-500)/1000\relax}千%
+  \doc@rest@three{\number\numexpr(#1)-1000*((#1-500)/1000)\relax}}
+\def\doc@rest@four#1{\ifnum#1=0 \else%
+  \ifnum#1<10 零\doc@digit{#1}\else%
+    \ifnum#1<100 零\doc@two{#1}\else%
+      \ifnum#1<1000 零\doc@three{#1}\else\doc@four{#1}\fi%
+    \fi%
+  \fi\fi}
+\def\doc@five#1{\doc@digit{\number\numexpr(#1-5000)/10000\relax}万%
+  \doc@rest@four{\number\numexpr(#1)-10000*((#1-5000)/10000)\relax}}
+\def\doc@number#1{\ifnum#1>99999 \errmessage{doc: 层次序号 out of range (max 99999)}\fi%
+  \ifnum#1<10 \doc@digit{#1}\else%
+    \ifnum#1<100 \doc@two{#1}\else%
+      \ifnum#1<1000 \doc@three{#1}\else%
+        \ifnum#1<10000 \doc@four{#1}\else \doc@five{#1}\fi%
+      \fi%
+    \fi%
+  \fi}
+
+\newif\ifdoc@fieldStarted
+\def\doc@fieldRow#1#2{\par%
+  \ifdoc@fieldStarted\else\vskip\doc@lineskip\doc@fieldStartedtrue\fi%
+  {\leftskip=2zw\setbox0=\hbox{\黑体 #1：}\hangindent=\wd0\relax\hangafter=1%
+    \noindent{\黑体 #1：}{\仿宋 #2}\par}}
+\def\时间{\doc@fieldRow{时间}}
+\def\地点{\doc@fieldRow{地点}}
+\def\主持{\doc@fieldRow{主持}}
+\def\记录{\doc@fieldRow{记录}}
+
+\def\出席#1{\doc@fieldRow{出席}{\doc@joinlist{#1}{，}}}
+\def\列席#1{\doc@fieldRow{列席}{\doc@joinlist{#1}{，}}}
+
+\newif\ifdoc@datedone
+\def\doc@dateBox{\hbox to\hsize{\hss\仿宋\docget{成文日期}\kern4zw}}
+\def\doc@dateLine#1{\par\vskip#1\doc@lineskip\doc@dateBox}
+\def\成文日期{\doc@dateLine{3}\doc@datedonetrue}
+
+\def\doc@signOff{\par\vskip\doc@lineskip%
+  \doc@rows{署名}\doc@signRow%
+  \setbox2=\hbox{\仿宋\docget{成文日期}}\doc@datewd=\wd2%
+  \ifdim\doc@datewd>\dimexpr\doc@sigwd-2zw\relax%
+    \hbox to\hsize{\hss\仿宋\docget{成文日期}\kern2zw}%
+  \else%
+    \hbox to\hsize{\hss\hbox to\doc@sigwd{\kern2zw\仿宋\docget{成文日期}\hss}\kern2zw}%
+  \fi}
+\def\doc@signRow#1#2{\hbox to\hsize{\hss\仿宋#2\kern2zw}%
+  \setbox0=\hbox{\仿宋#2}\doc@sigwd=\wd0\relax}
+
+\def\署名用印{\par\vskip2\doc@lineskip%
+  \hbox to\hsize{\kern2zw%
+    \vbox to2\doc@lineskip{\vss \hbox{\仿宋\doc@join{职务}{\quad}}\vss}%
+    \hfil%
+    {\doc@redpush\楷体\vbox{\hbox{\vrule width0pt height18pt depth9pt\kern6pt%
+      \doc@join{签发人}{\quad}\kern6pt}}\doc@redpop}%
+    \kern4zw}%
+  \vskip\doc@lineskip\doc@dateBox\doc@datedonetrue}
+
+\def\doc@mkNote{\docifset{附注}{\par\vskip\doc@lineskip%
+  {\parindent=2\doc@ccwd\仿宋（\docget{附注}）\par}}}
+
+\def\doc@attPages{\docifset{附件题_1}{\eject\anchor\doc@idx=1\relax\doc@attLoop}}
+\def\doc@attLoop{\docifset{附件题_\the\doc@idx}{%
+    {\noindent\黑体 附件\the\doc@idx\par}%
+    \vskip\doc@lineskip%
+    \doc@centerpar\小标{\docget{附件题_\the\doc@idx}}%
+    \vskip\doc@lineskip%
+    \docifset{附件文_\the\doc@idx}{{\仿宋\docget{附件文_\the\doc@idx}\par}}%
+    \advance\doc@idx by1\relax%
+    \docifset{附件题_\the\doc@idx}{\eject\anchor}{}%
+    \expandafter\doc@attLoop}{}}
+
+\newif\ifdoc@colophon
+\def\doc@needColophon{\doc@colophonfalse%
+  \docifset{印发机关}{\doc@colophontrue}%
+  \docifset{抄报_1}{\doc@colophontrue}%
+  \docifset{抄送_1}{\doc@colophontrue}%
+  \docifset{抄发_1}{\doc@colophontrue}%
+  \docifset{版记行_1}{\doc@colophontrue}%
+  \docifset{文种}{\doc@colophontrue}}
+
+\def\doc@colophonLeft{\ifcsname doc@文种\endcsname\doc@refFace\doc@refText%
+  \else\ifcsname doc@命令号\endcsname\corpName\else\docget{印发机关}\fi\fi}
+\def\doc@colophonLine{\vskip 2pt\hbox to\hsize{\kern1zw\doc@colophonLeft\hfil%
+  \docifset{印发日期}{\docget{印发日期}印发}{}\kern1zw}\vskip 2pt}
+\def\doc@ccBlock#1#2{\vskip 2pt%
+  {\leftskip=1zw\rightskip=1zw%
+    \setbox0=\hbox{\仿宋四 #1：}\hangindent=\wd0\relax\hangafter=1%
+    \parindent=0pt\noindent #1：\doc@join{#2}{、}。\par}%
+  \vskip 2pt \hrule height\doc@colophonrule}
+\def\版记{\vbox{\仿宋四\baselineskip=21pt\lineskiplimit=-\maxdimen%
+  \hrule height\doc@redrule%
+  \docifset{抄报_1}{\doc@ccBlock{抄报}{抄报}}%
+  \docifset{抄送_1}{\doc@ccBlock{抄送}{抄送}}%
+  \docifset{抄发_1}{\doc@ccBlock{抄发}{抄发}}%
+  \doc@rows{版记行}\doc@colophonRow%
+  \doc@colophonLine%
+  \hrule height\doc@redrule}}
+\def\doc@colophonRow#1#2{\vskip 2pt{\leftskip=1zw\rightskip=1zw\parindent=0pt%
+  \noindent#2\par}\vskip 2pt\hrule height\doc@colophonrule}
+
+\footskip=17.2pt
+\footline={\doc@footline}
+\def\doc@footline{\ifodd\pageno\hss{\宋体四 —\kern0.5zw\folio\kern0.5zw—}\kern1zw%
+  \else\kern1zw{\宋体四 —\kern0.5zw\folio\kern0.5zw—}\hss\fi}
+
+\def\doc@footLetter{\footskip=12.58 true mm%
+  \footline={\vbox{\ifnum\pageno>1%
+      \vskip\doc@smallgap\hbox to\hsize{\doc@footline}\vskip\doc@smallgap%
+    \fi%
+    \hbox to\hsize{\hss\vbox{\offinterlineskip%
+      {\doc@redpush\hrule width\doc@letterwidth height\doc@letterthin\doc@redpop}%
+      \vskip\doc@lettersep%
+      {\doc@redpush\hrule width\doc@letterwidth height\doc@letterthick\doc@redpop}}\hss}%
+    \kern0pt}}}
+
+\def\endDoc{\par%
+  \doc@infoU{\docget{标题}}{\docAuthor}{\docCreator}%
+  \ifdoc@datedone\else%
+    \ifcsname doc@署名_1\endcsname\doc@signOff\doc@mkNote%
+    \else\docifset{成文日期}{\doc@dateLine{1}\doc@mkNote}\fi%
+  \fi%
+  \doc@attPages%
+  \doc@needColophon%
+  \ifdoc@colophon\vfill\ifodd\pageno\eject\anchor\vfill\fi\版记\fi%
+  \eject\end}
+\catcode`\@=12
+\endinput
