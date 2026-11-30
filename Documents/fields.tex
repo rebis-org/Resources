@@ -1,0 +1,168 @@
+\catcode`\@=11
+
+\long\def\docset#1#2{\doc@put{#1}{#2}}
+\def\docget#1{\doc@get{#1}}
+\long\def\docifset#1#2{\ifcsname doc@#1\endcsname#2\fi}
+\long\def\docifsetelse#1#2#3{\ifcsname doc@#1\endcsname#2\else#3\fi}
+
+\def\doc@enum#1#2#3#4{\def\doc@k{#1}\doc@each{#2}\doc@enum@one%
+  \doc@put{enumText@#1}{#3}\doc@put{enumSilent@#1}{#4}}
+\def\doc@enum@one#1{\doc@put{enumCode@\doc@k @#1}{#1}}
+\def\doc@enumCode#1#2#3{\doc@put{enumCode@#1@#2}{#3}}
+
+\doc@enum{文种}{RES,DEC,SLP,LTR,NTS,MEM,REQ,REP,%
+  SR,PV,WP} {RES DEC SLP LTR NTS MEM REQ REP SR PV WP}{}
+\doc@enum{修订}{Amend,Corr,Rev,Add,Repr}{Amend Corr Rev Add Repr}{}
+\doc@enum{会同}{committee,commission}{committee or commission}{}
+\doc@enum{密级}{密件,限件,平件}{expected 密件, 限件 or 平件}{平件}
+\doc@enum{速别}{提件,急件,平件}{expected 提件, 急件 or 平件}{平件}
+\doc@enumCode{密级}{密件}{C}
+\doc@enumCode{密级}{限件}{R}
+\doc@enumCode{密级}{平件}{U}
+\doc@enumCode{速别}{提件}{Z}
+\doc@enumCode{速别}{急件}{O}
+\doc@enumCode{速别}{平件}{N}
+
+\newif\ifdoc@silent
+\def\doc@lookup#1#2{\def\doc@v{}\def\doc@w{}\doc@silentfalse%
+  \ifcsname doc@#2\endcsname%
+    \edef\doc@v{\docget{#2}}%
+    \expandafter\ifx\csname doc@enumCode@#1@\doc@v\endcsname\relax%
+      \errmessage{doc: unknown #2 `\doc@v' (\doc@use{doc@enumText@#1})}%
+    \else%
+      \edef\doc@w{\doc@use{doc@enumCode@#1@\doc@v}}%
+      \edef\doc@sil{\doc@use{doc@enumSilent@#1}}%
+      \ifx\doc@v\doc@sil\doc@silenttrue\fi%
+    \fi%
+  \fi}
+
+\def\doc@needYear#1{\docifsetelse{#1}{\doc@n=\docget{#1}\relax%
+  \ifnum\doc@n<1000 \errmessage{doc: `#1' must be a 4-digit year}\fi%
+  \ifnum\doc@n>9999 \errmessage{doc: `#1' must be a 4-digit year}\fi%
+  \docget{#1}}{\errmessage{doc: missing `#1'}}}
+\def\doc@needSeq#1{\docifsetelse{#1}{\doc@n=\docget{#1}\relax%
+  \ifnum\doc@n<1 \errmessage{doc: `#1' must be >= 1}\fi%
+  \docget{#1}}{\errmessage{doc: missing `#1'}}}
+
+\newif\ifdoc@orgDone
+\newif\ifdoc@multi
+\def\doc@resolveOrg{\ifdoc@orgDone\else\doc@orgDonetrue\doc@resolveOrg@\fi}
+\def\doc@resolveOrg@{\def\doc@orgV{}\def\doc@orgF{}\def\doc@orgB{}\def\doc@orgL{}%
+  \doc@multifalse%
+  \ifcsname doc@发文机关\endcsname%
+    \edef\doc@orgV{\docget{发文机关}}\edef\doc@orgF{\doc@orgV}\doc@resolveOrg@@%
+  \else%
+    \errmessage{doc: missing `发文机关' (fixed pairing, see document.tex)}%
+  \fi}
+\def\doc@resolveOrg@@{\expandafter\ifx\csname doc@orgFull@\doc@orgV\endcsname\relax%
+  \errmessage{doc: unknown 发文机关 `\doc@orgV' (see env.tex)}%
+  \else\doc@resolveOrgOrg\fi}
+\def\doc@resolveOrgOrg{\edef\doc@orgL{\doc@orgV}%
+  \edef\doc@orgB{\doc@use{doc@orgRef@\doc@orgV}}%
+  \doc@lookup{会同}{会同}%
+  \ifx\doc@w\doc@empty\else\doc@resolveJoint\fi}
+\def\doc@resolveJoint{\expandafter\ifx\csname doc@jointRef@\doc@orgV|\doc@v\endcsname\relax%
+  \errmessage{doc: `会同' not allowed for this 发文机关 (see env.tex)}%
+  \else\doc@multitrue%
+    \edef\doc@orgB{\doc@use{doc@jointRef@\doc@orgV|\doc@v}}%
+    \edef\doc@orgL{\doc@orgV,\doc@use{doc@jointOrg@\doc@orgV|\doc@v}}%
+  \fi}
+
+\def\doc@mastLabel#1{\corpName\doc@use{doc@orgFull@#1}}
+
+\def\doc@haoText{\doc@resolveOrg%
+  \haoStem\doc@use{doc@orgHao@\doc@orgV}〔\doc@needYear{年份}〕\doc@needSeq{序号}号}
+
+\def\doc@refText{\doc@resolveOrg%
+  \doc@orgB%
+  \ifnum\doc@use{doc@orgTerm@\doc@orgV}=1\relax%
+    \doc@needSeq{届次}\doc@expectTerm%
+  \else%
+    \doc@needYear{档号年度}\doc@expectYear%
+  \fi%
+  /\doc@refType\docifset{修订}{\doc@refMod}\doc@refSec}
+\def\doc@expectTerm{\docifset{年份}{\doc@m=\docget{年份}\relax%
+  \advance\doc@m by-\sessionBase%
+  \advance\doc@m by1\relax%
+  \doc@n=\docget{届次}\relax%
+  \ifnum\doc@m=\doc@n \else\errmessage{doc: `届次' does not match `年份'}\fi}}
+\def\doc@expectYear{\docifset{年份}{\doc@m=\docget{档号年度}\relax%
+  \doc@n=\docget{年份}\relax%
+  \ifnum\doc@m=\doc@n \else\errmessage{doc: `档号年度' must equal `年份'}\fi}}
+\def\doc@refType{\docifsetelse{文种}%
+  {\doc@lookup{文种}{文种}\doc@v.\doc@needSeq{档号序号}}%
+  {\errmessage{doc: missing `文种'}}}
+\def\doc@refMod{/\doc@lookup{修订}{修订}\doc@w.\doc@needSeq{修订序号}}
+\def\doc@refSec{\doc@lookup{密级}{密级}\edef\doc@b{\doc@w}%
+  \doc@lookup{速别}{速别}\edef\doc@c{\doc@w}%
+  \ifx\doc@b\doc@empty%
+    \ifx\doc@c\doc@empty\else[\doc@c]\fi%
+  \else%
+    \ifx\doc@c\doc@empty[\doc@b]\else[\doc@b/\doc@c]\fi%
+  \fi}
+
+\newif\ifdoc@secDone
+\newif\ifdoc@hasSec
+\newif\ifdoc@hasSpd
+\def\doc@resolveSec{\ifdoc@secDone\else\doc@secDonetrue\doc@resolveSec@\fi}
+\def\doc@resolveSec@{\doc@lookup{密级}{密级}%
+  \ifx\doc@v\doc@empty\doc@resolveSecNone\else\doc@resolveSecSome\fi%
+  \doc@lookup{速别}{速别}%
+  \ifx\doc@v\doc@empty\else\doc@resolveSpd\fi}
+\def\doc@resolveSecNone{\docifset{保密期限}%
+  {\errmessage{doc: `保密期限' without `密级' is ignored}}}
+\def\doc@resolveSecSome{\ifdoc@silent%
+  \docifset{保密期限}{\errmessage{doc: `保密期限' with 平件 is ignored}}%
+  \else\doc@hasSectrue%
+    \edef\doc@secB{\doc@v}%
+    \docifset{保密期限}{\edef\doc@secB{\doc@secB\hskip0.5zw★\hskip0.5zw\docget{保密期限}}}%
+  \fi}
+\def\doc@resolveSpd{\ifdoc@silent\else\doc@hasSpdtrue\edef\doc@spdB{\doc@v}\fi}
+
+\def\doc@di{第}
+\def\doc@hao{号}
+\def\doc@sp{ }
+\newif\ifdoc@digits
+\newif\ifdoc@bad
+\def\doc@command{\doc@resolveOrg%
+  \ifcsname doc@hasDecree\endcsname%
+    \ifcsname doc@decree@\doc@orgV\endcsname%
+    \else\errmessage{doc: 命令号 reserved (see decreeauth in env.tex)}\fi%
+  \else\errmessage{doc: no decreeauth in env.tex}\fi%
+  \doc@each{会同,年份,序号,届次,档号年度,文种,档号序号,修订,修订序号}\doc@forbid%
+  \docifsetelse{命令号}{\doc@ling{命令号}}{\errmessage{doc: missing `命令号' (e.g. 第 5 号)}}}
+\def\doc@forbid#1{\docifset{#1}%
+  {\errmessage{doc: no 文号/档号 keys with 命令号 (`#1' forbidden)}}}
+\def\doc@ling#1{\edef\doc@t{\docget{#1}}\expandafter\doc@lingHead\doc@t\doc@stop}
+\def\doc@lingHead#1#2\doc@stop{\def\doc@t{#1}%
+  \ifx\doc@t\doc@di%
+    \doc@lingTail#2号\doc@stop%
+  \else\errmessage{doc: bad 命令号 (must open with 第)}\fi}
+\def\doc@lingTail#1号#2\doc@stop{\def\doc@t{#2}%
+  \ifx\doc@t\doc@hao \doc@lingNum{#1}%
+  \else\errmessage{doc: bad 命令号 (must close with single 号)}\fi}
+\def\doc@lingNum#1{\doc@digitsfalse\doc@badfalse%
+  \expandafter\doc@scan#1\doc@stop%
+  \ifdoc@bad\else%
+    \ifdoc@digits%
+      \doc@n=#1\relax%
+      \ifnum\doc@n<1 \errmessage{doc: bad 命令号 (number must be >= 1)}\fi%
+    \else\errmessage{doc: bad 命令号 (missing number)}\fi%
+  \fi}
+\def\doc@scan#1{\ifx#1\doc@stop\else%
+  \ifx#1\doc@sp\else%
+    \ifnum`#1<`0 \doc@badtrue\errmessage{doc: bad 命令号 (use Arabic digits)}%
+    \else\ifnum`#1>`9 \doc@badtrue\errmessage{doc: bad 命令号 (use Arabic digits)}%
+    \else\doc@digitstrue\fi\fi%
+  \fi%
+  \expandafter\doc@scan\fi}
+
+\newif\ifdoc@hasComma
+\def\doc@addressee{\doc@hasCommafalse%
+  \doc@rows{主送机关名称}\doc@commaScan%
+  \doc@join{主送机关名称}{\ifdoc@hasComma ，\else 、\fi}：}
+\def\doc@commaScan#1#2{\edef\doc@cv{#2}%
+  \expandafter\doc@commaScan@\doc@cv、\doc@stop}
+\def\doc@commaScan@#1、#2\doc@stop{\if\relax\detokenize{#2}\relax\else\doc@hasCommatrue\fi}
+\catcode`\@=12
+\endinput

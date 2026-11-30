@@ -8,4 +8,4 @@ This work has the LPPL maintenance status `maintained'.
 
 The Current Maintainer of this work is rebis-org.
 
-This work consists of the files shared.tex, document.tex, register.tex, env.example.tex, shared.jpl, shared.map, env.fish, build.fish, and any output files derived therefrom.
+This work consists of the files document.tex, env.example.tex, fields.tex, register.tex, shared.tex, shared.jpl, shared.map, env.fish, build.fish, and any output files derived therefrom.

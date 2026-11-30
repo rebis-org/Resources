@@ -8,9 +8,9 @@ updates:
       time: "04:00"
       timezone: "UTC"
     labels:
-      - "kind/task"
+      - "kind/adaptive"
       - "status/todo"
     open-pull-requests-limit: 3
     rebase-strategy: "auto"
     commit-message:
-      prefix: "chore(Documents/vendor)"
+      prefix: "vendor(Documents)"
