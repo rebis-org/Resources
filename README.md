@@ -4,7 +4,7 @@ Templates for documents (and statements) in plain TeX, and brand assets of ÁõêÊ¢
 
 ## Credits
 
-- [clerkma/ptex-ng](https://github.com/clerkma/ptex-ng)
+- [clerkma/ptex-ng](https://github.com/clerkma/ptex-ng) (GPL-2.0)
 - [Latin Modern](https://ctan.org/tex-archive/fonts/lm) (GUST Font License)
 - [Fandol](https://ctan.org/tex-archive/fonts/fandol) (GPL-3.0 with font exception)
 
