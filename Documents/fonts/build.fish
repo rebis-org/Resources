@@ -4,9 +4,11 @@ set -l font_dir (cd (dirname (status --current-filename)); and pwd)
 source $font_dir/../bin/env.fish
 cd $font_dir
 
-for face in docfs dockt docht docst docxbs
+for face in docfs dockt docht docst docxbs docfp
     uppltotf shared.jpl "$face.tfm"; or exit 1
 end
+
+python3 makevf.py; or exit 1
 
 set -l lm $TLDIST/fonts/opentype/public/lm
 for spec in lmroman10-regular.otf:docwestr lmroman10-bold.otf:docwestb lmmono10-regular.otf:docmono
